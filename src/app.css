@@ -1,0 +1,64 @@
+/* 앱 전용 값. 디자인 시스템 토큰에 없는 것만 둔다 */
+:root {
+  --habit-bg: var(--ds-color-bg-subtle);
+  --habit-card: var(--ds-color-bg-base);
+  --habit-line: var(--ds-color-line-default);
+
+  /* Pretendard 를 웹 글꼴로 싣는다(main.tsx). 웹 글꼴 이름은 'Pretendard Variable' 이라 맨 앞에 더한다.
+     디자인 시스템 토큰은 첫 이름을 Figma 글꼴 이름(Pretendard)으로도 쓰므로 토큰은 그대로 두고 앱에서만 덮는다 */
+  --ds-font-family-base: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto,
+    "Apple SD Gothic Neo", sans-serif;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background-color: var(--habit-bg);
+}
+
+body {
+  margin: 0;
+  font-family: var(--ds-font-family-base);
+  color: var(--ds-color-fg-primary);
+  -webkit-text-size-adjust: 100%;
+  word-break: keep-all;
+  /* 휴대폰에서 누를 때 네모난 회색이 번쩍이지 않게 */
+  -webkit-tap-highlight-color: transparent;
+}
+
+.habit-card {
+  background-color: var(--habit-card);
+  border-radius: var(--ds-radius-20);
+  padding: var(--ds-spacing-16);
+}
+
+.habit-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* 시트가 열려 있을 때 알림 자리(ui/notify.tsx 가 정한다): 시트 바로 위 또는 화면 맨 위 */
+html[data-toast-place='above-sheet'] .ds-toast-viewport {
+  bottom: var(--habit-toast-bottom);
+}
+
+html[data-toast-place='top'] .ds-toast-viewport {
+  top: calc(var(--ds-spacing-24) + env(safe-area-inset-top));
+  bottom: auto;
+}
+
+/* 화면 전체를 쓰는 상태: 앱을 켤 때 로딩 · 불러오기 실패 */
+.habit-full {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding-top: var(--ds-spacing-8);
+}

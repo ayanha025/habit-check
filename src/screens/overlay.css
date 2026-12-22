@@ -1,0 +1,152 @@
+.habit-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: env(safe-area-inset-top) var(--ds-spacing-24) calc(var(--ds-spacing-12) + env(safe-area-inset-bottom));
+  overflow: hidden;
+  text-align: center;
+}
+
+.habit-overlay__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ds-spacing-12);
+  width: 100%;
+  min-height: 0;
+  /* 780 높이에서 그림이 93 에서 시작한다. 낮은 화면에서는 따라 줄어든다 */
+  padding-top: var(--habit-overlay-top);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.habit-overlay__content > * {
+  flex: none;
+  max-width: 100%;
+}
+
+.habit-celebrate {
+  --habit-overlay-top: calc(12dvh + 37px);
+  --habit-sun-ring: inset 0 0 0 1.5px #f5cc3d;
+  --habit-sun-soft: #fdf6da;
+  background-color: var(--ds-color-bg-base);
+}
+
+.habit-intro {
+  --habit-overlay-top: 12dvh;
+  --habit-sky-top: #e6ecfb;
+  background: linear-gradient(180deg, var(--habit-sky-top) 0%, var(--habit-bg) 65%);
+}
+
+.habit-celebrate__title {
+  margin: var(--ds-spacing-20) 0 0;
+  white-space: pre-line;
+  font-size: var(--ds-font-size-title1);
+  line-height: var(--ds-font-line-height-title1);
+  font-weight: var(--ds-font-weight-bold);
+}
+
+.habit-celebrate__body {
+  margin: 0;
+  white-space: pre-line;
+  font-size: var(--ds-font-size-body3);
+  line-height: var(--ds-font-line-height-body3);
+  color: var(--ds-color-fg-secondary);
+}
+
+.habit-celebrate__confetti {
+  pointer-events: none;
+}
+
+.habit-celebrate__confetti i {
+  position: absolute;
+  width: 6px;
+  height: 14px;
+  border-radius: var(--ds-radius-4);
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .habit-celebrate__confetti i {
+    animation: habit-fall 1.6s ease-out both;
+  }
+}
+
+@keyframes habit-fall {
+  from {
+    translate: 0 -60px;
+    opacity: 0;
+  }
+}
+
+.habit-stages {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-spacing-8);
+  margin: 0;
+  padding: var(--ds-spacing-4) var(--ds-spacing-8);
+  list-style: none;
+}
+
+.habit-stages li {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--ds-radius-full);
+}
+
+.habit-stages .habit-stages__arrow {
+  width: auto;
+  height: auto;
+  color: var(--ds-color-fg-tertiary);
+}
+
+.habit-stages li[data-state='now'] {
+  background-color: var(--habit-sun-soft);
+  box-shadow: var(--habit-sun-ring);
+}
+
+.habit-stages li[data-state='next'] {
+  opacity: 0.4;
+}
+
+.habit-overlay__footer {
+  flex: none;
+  align-self: stretch;
+}
+
+.habit-intro__skip {
+  position: absolute;
+  top: calc(var(--ds-spacing-12) + env(safe-area-inset-top));
+  right: var(--ds-spacing-12);
+  min-height: var(--ds-size-44);
+  padding: 0 var(--ds-spacing-8);
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--ds-font-size-body3);
+  font-weight: var(--ds-font-weight-medium);
+  color: var(--ds-color-fg-secondary);
+  cursor: pointer;
+}
+
+.habit-intro .habit-celebrate__title {
+  margin-top: calc(var(--ds-spacing-32) + var(--ds-spacing-4));
+}
+
+.habit-intro__chars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ds-spacing-2) var(--ds-spacing-4);
+  width: min(100%, 308px);
+}
+
+.habit-intro__chars svg {
+  width: 100%;
+  height: auto;
+}

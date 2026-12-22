@@ -1,0 +1,101 @@
+// @vitest-environment jsdom
+import 'fake-indexeddb/auto';
+import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { ToastProvider } from 'white-ds';
+import { HabitProvider } from '../state/HabitProvider';
+import { openIdbStore } from '../store/idbStore';
+import { TodayScreen } from './TodayScreen';
+
+// jsdom 에 PointerEvent 가 없으면 좌표 · 단추 값이 빠진다
+if (!('PointerEvent' in window)) Object.assign(window, { PointerEvent: MouseEvent });
+else if (new PointerEvent('pointerdown', { button: 0, clientX: 5 }).clientX !== 5) window.PointerEvent = MouseEvent as unknown as typeof PointerEvent;
+
+async function renderWith(name: string, goals: { id: string; name: string; photoRequired?: boolean }[]) {
+  const store = await openIdbStore(name);
+  for (const [i, g] of goals.entries())
+    await store.saveGoal({ id: g.id, name: g.name, character: 'drop', days: [0, 1, 2, 3, 4, 5, 6], photoRequired: g.photoRequired ?? false, order: i, createdAt: '2026-12-01' });
+  const ups: unknown[] = [];
+  render(
+    <HabitProvider store={store} today="2026-12-15">
+      <TodayScreen onStageUp={(s) => ups.push(s)} />
+    </HabitProvider>,
+  );
+  return ups;
+}
+
+describe('TodayScreen', () => {
+  it('목표가 없으면 빈 화면과 첫 목표 만들기 버튼', async () => {
+    await renderWith('t0', []);
+    expect(await screen.findByText('아직 목표가 없어요')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '첫 목표 만들기' })).toBeInTheDocument();
+  });
+
+  it('완료 버튼을 누르면 N / M 완료가 오르고 첫 체크는 단계 오름', async () => {
+    const ups = await renderWith('t1', [{ id: 'a', name: '글 쓰기' }, { id: 'b', name: '걷기' }]);
+    expect(await screen.findByText('아직 완료한 목표가 없어요')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('checkbox', { name: '글 쓰기 완료' }));
+    await waitFor(() => expect(screen.getByText('오늘 목표 1개를 완료했어요')).toBeInTheDocument());
+    expect(screen.getByRole('checkbox', { name: '글 쓰기 완료' })).toBeChecked();
+    expect(ups).toHaveLength(1);
+  });
+
+  it('오늘 할 목표가 없으면 쉬는 날과 다음 요일을 알려 준다', async () => {
+    const store = await openIdbStore('t-rest');
+    // 12-15 는 화요일. 월 · 목만 하는 목표
+    await store.saveGoal({ id: 'a', name: '걷기', character: 'drop', days: [1, 4], photoRequired: false, order: 0, createdAt: '2026-12-01' });
+    render(
+      <HabitProvider store={store} today="2026-12-15">
+        <TodayScreen onStageUp={() => {}} />
+      </HabitProvider>,
+    );
+    expect(await screen.findByText('오늘은 쉬는 날이에요')).toBeInTheDocument();
+    expect(screen.getByText(/다음 목표는 목요일에 있어요/)).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: '오늘 진행' })).not.toBeInTheDocument();
+  });
+
+  it('목표 줄은 길게 눌러도, 짧게 눌러도 메모 시트를 연다. 움직이면 열지 않는다', async () => {
+    await renderWith('t-long', [{ id: 'a', name: '글 쓰기' }]);
+    const row = await screen.findByRole('button', { name: /글 쓰기/ });
+    vi.useFakeTimers();
+    try {
+      fireEvent.pointerDown(row, { button: 0, clientX: 10, clientY: 10 });
+      fireEvent.pointerMove(row, { clientX: 10, clientY: 40 });
+      act(() => vi.advanceTimersByTime(600));
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      fireEvent.pointerDown(row, { button: 0, clientX: 10, clientY: 10 });
+      act(() => vi.advanceTimersByTime(600));
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+    await userEvent.click(screen.getByRole('button', { name: '취소' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await userEvent.click(row);
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('사진 필수 목표의 완료 버튼은 사진 시트를 연다', async () => {
+    await renderWith('t2', [{ id: 'a', name: '인스타', photoRequired: true }]);
+    await userEvent.click(await screen.findByRole('checkbox', { name: '인스타 완료' }));
+    expect(await screen.findByRole('dialog', { name: '사진으로 완료 인증하기' })).toBeInTheDocument();
+  });
+
+  it('완료 저장이 실패하면 알림을 띄운다', async () => {
+    const store = await openIdbStore('t-fail');
+    await store.saveGoal({ id: 'a', name: '글 쓰기', character: 'drop', days: [0, 1, 2, 3, 4, 5, 6], photoRequired: false, order: 0, createdAt: '2026-12-01' });
+    store.saveCheck = async () => {
+      throw new Error('디스크 오류');
+    };
+    render(
+      <ToastProvider>
+        <HabitProvider store={store} today="2026-12-15">
+          <TodayScreen onStageUp={() => {}} />
+        </HabitProvider>
+      </ToastProvider>,
+    );
+    await userEvent.click(await screen.findByRole('checkbox', { name: '글 쓰기 완료' }));
+    expect(await screen.findByText('디스크 오류')).toBeInTheDocument();
+  });
+});

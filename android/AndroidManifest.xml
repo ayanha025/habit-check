@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 인터넷 권한을 일부러 넣지 않는다: 기록은 이 휴대폰 안에만 있다 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.habitcheck">
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
+  <application
+      android:label="습관 체크"
+      android:icon="@mipmap/ic_launcher"
+      android:theme="@style/App"
+      android:allowBackup="false">
+    <activity
+        android:name=".MainActivity"
+        android:exported="true"
+        android:launchMode="singleTask"
+        android:screenOrientation="portrait"
+        android:windowSoftInputMode="adjustResize"
+        android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|fontScale|density|locale|layoutDirection">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+    <!-- 카메라 앱이 찍은 사진을 써 넣을 임시 파일 하나만 내준다 -->
+    <provider
+        android:name=".ShotProvider"
+        android:authorities="app.habitcheck.shot"
+        android:exported="false"
+        android:grantUriPermissions="true" />
+  </application>
+</manifest>

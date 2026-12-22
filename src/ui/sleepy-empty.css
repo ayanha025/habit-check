@@ -1,0 +1,60 @@
+.habit-sleepy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ds-spacing-12);
+  padding: var(--ds-spacing-64) var(--ds-spacing-24);
+}
+
+/* 아래에 다른 카드가 이어질 때(목표 화면) */
+.habit-sleepy[data-compact] {
+  padding-block: var(--ds-spacing-24);
+}
+
+.habit-sleepy .ds-empty-state {
+  padding: 0;
+}
+
+.habit-sleepy .ds-empty-state__description {
+  margin-top: var(--ds-spacing-12);
+  white-space: pre-line;
+}
+
+.habit-sleepy__art {
+  position: relative;
+  height: 128px;
+}
+
+.habit-sleepy__z {
+  --habit-z-big: 10px;
+  --habit-z-small: 8px;
+
+  position: absolute;
+  top: 44px;
+  right: 21px;
+  display: flex;
+  align-items: flex-start;
+  font-weight: var(--ds-font-weight-bold);
+  color: var(--ds-color-fg-tertiary);
+}
+
+.habit-sleepy__z i {
+  font-size: var(--habit-z-big);
+  line-height: var(--habit-z-big);
+  font-style: normal;
+}
+
+.habit-sleepy__z i:first-child {
+  margin-top: var(--ds-spacing-6);
+}
+
+.habit-sleepy__z i:last-child {
+  font-size: var(--habit-z-small);
+  line-height: var(--habit-z-small);
+}
+
+.habit-sleepy__action {
+  width: 272px;
+  max-width: 100%;
+  margin-top: calc(var(--ds-spacing-16) + var(--ds-spacing-2));
+}

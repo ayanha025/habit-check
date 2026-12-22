@@ -1,0 +1,221 @@
+.habit-goals .habit-screen__body {
+  padding-top: var(--ds-spacing-8);
+  /* 맨 아래까지 내렸을 때 + 단추가 백업 단추를 가리지 않게 */
+  padding-bottom: var(--ds-spacing-64);
+}
+
+/* 아래 메뉴 위 16 에 떠 있는 추가 단추 */
+.habit-goals__add {
+  position: fixed;
+  right: max(var(--ds-spacing-16), calc((100vw - 480px) / 2 + var(--ds-spacing-16)));
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  z-index: 1;
+}
+
+/* 흰 카드 위를 지날 때도 구분되게 옅은 그림자를 둔다 */
+.habit-goals__add.ds-icon-button {
+  background-color: var(--habit-card);
+  box-shadow: var(--ds-shadow-sm);
+}
+
+.habit-backup {
+  padding-block: var(--ds-spacing-20);
+}
+
+.habit-backup .habit-num__title {
+  margin: 0;
+  font-size: var(--ds-font-size-body2);
+  line-height: var(--ds-font-line-height-body2);
+  font-weight: var(--ds-font-weight-bold);
+}
+
+.habit-goal-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-spacing-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.habit-goal-item {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-spacing-12);
+  width: 100%;
+  box-sizing: border-box;
+  border: 0;
+  text-align: left;
+  font: inherit;
+  color: var(--ds-color-fg-secondary);
+  cursor: pointer;
+}
+
+.habit-goal-item__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--ds-spacing-6);
+  min-width: 0;
+  color: var(--ds-color-fg-primary);
+}
+
+.habit-goal-item__days {
+  display: flex;
+  gap: var(--ds-spacing-4);
+}
+
+.habit-goal-item__day {
+  display: grid;
+  place-items: center;
+  width: var(--ds-spacing-20);
+  height: var(--ds-spacing-20);
+  border-radius: var(--ds-radius-full);
+  font-size: var(--ds-font-size-caption2);
+  line-height: var(--ds-font-line-height-caption2);
+  color: var(--ds-color-fg-tertiary);
+}
+
+.habit-backup__text {
+  margin: var(--ds-spacing-6) 0 0;
+  font-size: var(--ds-font-size-caption1);
+  line-height: var(--ds-font-line-height-caption1);
+  color: var(--ds-color-fg-tertiary);
+}
+
+.habit-backup__buttons {
+  display: flex;
+  gap: var(--ds-spacing-8);
+  padding: var(--ds-spacing-12) 0 var(--ds-spacing-6);
+}
+
+.ds-bottom-sheet-overlay:has(+ .habit-first-goal-sheet) {
+  background-color: var(--habit-bg);
+}
+
+.habit-first-goal-sheet {
+  --habit-first-goal-intro-space: clamp(104px, 25dvh, 200px);
+
+  max-height: calc(100vh - 104px);
+  max-height: calc(100dvh - var(--habit-first-goal-intro-space));
+}
+
+/* 인사는 시트 위에 보이고 입력란은 시트 본문에서 스크롤된다 */
+.habit-goal-sheet__intro {
+  position: absolute;
+  inset-inline: var(--ds-space-gutter);
+  bottom: 100%;
+  display: grid;
+  justify-items: center;
+  gap: clamp(var(--ds-spacing-4), 2dvh, var(--ds-spacing-16));
+  padding-bottom: clamp(var(--ds-spacing-8), 2.5dvh, var(--ds-spacing-20));
+}
+
+.habit-goal-sheet__hero svg {
+  width: clamp(36px, 13.85dvh, 108px);
+  height: auto;
+}
+
+.habit-goal-sheet__lead {
+  font-weight: var(--ds-font-weight-semibold);
+  text-align: center;
+}
+
+.habit-field {
+  margin: var(--ds-spacing-20) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.habit-field:first-child,
+.habit-goal-sheet__intro + .habit-field {
+  margin-top: 0;
+}
+
+.habit-field__label {
+  display: block;
+  margin-bottom: var(--ds-spacing-8);
+  padding: 0;
+  font-size: var(--ds-font-size-body3);
+  line-height: var(--ds-font-line-height-body3);
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+.habit-field__help {
+  display: block;
+  margin: var(--ds-spacing-8) 0 0;
+  font-size: var(--ds-font-size-caption1);
+  line-height: var(--ds-font-line-height-caption1);
+  color: var(--ds-color-fg-secondary);
+  word-break: keep-all;
+  text-wrap: pretty;
+}
+
+.habit-field__help[data-error] {
+  color: var(--ds-color-fg-negative);
+}
+
+.habit-char-pick {
+  display: flex;
+  gap: var(--ds-spacing-8);
+}
+
+.habit-char-pick__item {
+  display: grid;
+  place-items: center;
+  width: var(--ds-size-44);
+  height: var(--ds-size-44);
+  padding: 0;
+  border: var(--ds-border-width-2) solid transparent;
+  border-radius: var(--ds-radius-12);
+  cursor: pointer;
+}
+
+.habit-char-pick__item[aria-checked='true'] {
+  border-color: var(--ds-color-bg-neutral);
+}
+
+.habit-days {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ds-spacing-4);
+}
+
+.habit-days__item {
+  width: var(--ds-size-40);
+  height: var(--ds-size-40);
+  padding: 0;
+  border: var(--ds-border-width-1) solid var(--habit-line);
+  border-radius: var(--ds-radius-full);
+  background-color: var(--habit-card);
+  font: inherit;
+  font-size: var(--ds-font-size-caption1);
+  color: var(--ds-color-fg-primary);
+  cursor: pointer;
+}
+
+.habit-days__item[aria-checked='true'] {
+  border-color: var(--ds-color-bg-neutral);
+  background-color: var(--ds-color-bg-neutral);
+  color: var(--ds-color-fg-on-neutral);
+}
+
+.habit-char-pick__item:focus-visible,
+.habit-days__item:focus-visible,
+.habit-goal-item:focus-visible {
+  outline: var(--ds-border-focus) solid var(--ds-color-line-brand);
+  outline-offset: var(--ds-spacing-2);
+}
+
+.habit-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ds-spacing-12);
+  margin-top: var(--ds-spacing-20);
+}
+
+/* 확인 창 설명의 \n 은 줄바꿈 */
+.ds-dialog__description {
+  white-space: pre-line;
+}

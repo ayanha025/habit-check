@@ -1,0 +1,46 @@
+.habit-screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom));
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.habit-screen[data-white] {
+  background-color: var(--habit-card);
+}
+
+.habit-screen__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  height: var(--ds-size-52);
+  margin-top: var(--ds-spacing-8);
+  padding: 0 var(--ds-spacing-8) 0 var(--ds-spacing-24);
+}
+
+.habit-screen__title {
+  margin: 0;
+  font-size: var(--ds-font-size-title2);
+  line-height: var(--ds-font-line-height-title2);
+  font-weight: var(--ds-font-weight-bold);
+}
+
+.habit-screen__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-spacing-12);
+  padding: 0 var(--ds-spacing-16);
+}
+
+.habit-tabbar {
+  position: fixed;
+  inset: auto 0 0;
+  max-width: 480px;
+  margin: 0 auto;
+  /* 흰 바탕과 아이폰 홈 막대 자리는 BottomNavigation 이 갖고 있다. 여기서 또 넣으면 두 배가 된다 */
+}

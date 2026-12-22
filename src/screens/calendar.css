@@ -1,0 +1,283 @@
+/* 칩이 없는 빈 달력도 제목 줄과 12 띄운다 */
+.habit-calendar-screen .habit-calendar:first-child {
+  margin-top: var(--ds-spacing-12);
+}
+
+.habit-calendar-screen .habit-screen__body {
+  gap: var(--ds-spacing-12);
+}
+
+.habit-chips {
+  display: flex;
+  gap: var(--ds-spacing-6);
+  /* 칩 줄은 화면 오른쪽 끝까지 이어진다 */
+  margin: 0 calc(var(--ds-spacing-16) * -1);
+  padding: 0 var(--ds-spacing-16);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/* 고른 칩은 먹색(시안). 디자인 시스템 기본은 브랜드 색이라 앱에서만 바꾼다 */
+.habit-chips .ds-chip[data-variant='choice'][data-state='on'] {
+  border-color: var(--ds-color-bg-neutral);
+  background-color: var(--ds-color-bg-neutral);
+  color: var(--ds-color-fg-on-neutral);
+}
+
+.habit-chips__item {
+  flex: none;
+}
+
+.habit-chips__label {
+  /* 목표는 전부 보인다(줄이지 않음). 칩 줄이 넘치면 가로로 민다 */
+  display: block;
+  white-space: nowrap;
+}
+
+.habit-month-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  padding: var(--ds-spacing-12) var(--ds-spacing-8);
+}
+
+.habit-month-counts__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ds-spacing-2);
+  min-width: 0;
+  padding: 0 var(--ds-spacing-4);
+  font-size: var(--ds-font-size-caption2);
+  line-height: var(--ds-font-line-height-caption2);
+  color: var(--ds-color-fg-secondary);
+}
+
+.habit-month-counts__item + .habit-month-counts__item {
+  border-left: var(--ds-border-width-1) solid var(--habit-line);
+}
+
+.habit-month-counts__icon {
+  display: grid;
+  place-items: center;
+  height: 28px;
+}
+
+.habit-month-counts__name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.habit-month-counts__item strong {
+  font-size: var(--ds-font-size-body1);
+  line-height: var(--ds-font-line-height-body1);
+  color: var(--ds-color-fg-primary);
+}
+
+.habit-month-counts__item[data-dim] {
+  opacity: 0.3;
+}
+
+.habit-calendar {
+  position: relative;
+  padding: var(--ds-spacing-12) var(--ds-spacing-12) var(--ds-spacing-8);
+}
+
+.habit-calendar .ds-calendar {
+  gap: var(--ds-spacing-2);
+}
+
+/* 아이콘이 있어도 주마다 버튼 높이 44px과 2px 간격을 유지한다 */
+.habit-calendar .ds-calendar__cell {
+  padding-block: var(--ds-spacing-2) 0;
+}
+
+.habit-calendar .ds-calendar__day {
+  width: min(100%, var(--ds-size-touch-min));
+}
+
+.habit-calendar .ds-calendar__extra {
+  height: 14px;
+}
+
+.habit-calendar .ds-calendar__extra:empty {
+  display: none;
+}
+
+.habit-calendar .ds-calendar__extra > svg {
+  height: 100%;
+}
+
+.habit-calendar .ds-calendar__number {
+  inset-block-start: 1px;
+}
+
+/* 고른 날이 오늘이면 다른 고른 날과 같은 굵기 */
+.habit-calendar .ds-calendar__day[aria-current='date']:not([data-selected]) .ds-calendar__number {
+  font-weight: var(--ds-font-weight-bold);
+}
+
+/* 시안의 오늘 숫자 색상은 습관 앱 달력에만 적용한다 */
+.habit-calendar .ds-calendar__day[aria-current='date'] .ds-calendar__number {
+  color: var(--ds-color-fg-brand);
+  text-decoration: none;
+}
+
+/* 고른 날: 전체는 먹색 채운 네모에 흰 숫자(고리는 그대로 보임), 목표 하나는 먹색 테두리에 목표 연한 색 */
+.habit-calendar[data-mode='all'] .ds-calendar__day[data-selected] {
+  border-color: var(--ds-color-bg-neutral);
+  background-color: var(--ds-color-bg-neutral);
+  color: var(--ds-color-fg-on-neutral);
+}
+
+.habit-calendar[data-mode='all'] .ds-calendar__day[data-selected] .ds-calendar__number {
+  color: var(--ds-color-fg-inverse);
+}
+
+.habit-calendar[data-mode='one'] .ds-calendar__day[data-selected] {
+  border-color: var(--ds-color-bg-neutral);
+  background-color: var(--habit-sel);
+}
+
+.habit-ring-tip {
+  /* 고른 날 칸의 가운데 아래. 카드 위 여백 12 + 달 줄 40 + 요일 줄 28 + 사이 4 다음에 46 간격으로 주가 온다 */
+  position: absolute;
+  top: calc(119px + 46px * var(--habit-tip-row));
+  left: calc(var(--ds-spacing-12) + (100% - var(--ds-spacing-24)) * (var(--habit-tip-col) + 0.5) / 7);
+}
+
+/* 안내 한 줄이 기본 최대 너비(240)보다 조금 길다 */
+.ds-tooltip.habit-ring-tip__bubble {
+  max-width: none;
+}
+
+.habit-ring-tip__bubble .ds-tooltip__text {
+  white-space: nowrap;
+}
+
+.habit-ring-tip__anchor {
+  display: block;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.habit-day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-spacing-12);
+}
+
+.habit-day__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.habit-day__title {
+  margin: 0;
+  font-size: var(--ds-font-size-body1);
+  line-height: var(--ds-font-line-height-body1);
+  font-weight: var(--ds-font-weight-bold);
+}
+
+.habit-day__badge {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 var(--ds-spacing-6);
+  border-radius: var(--ds-radius-8);
+  background-color: var(--ds-color-bg-neutral-subtle);
+  font-size: var(--ds-font-size-caption2);
+  font-weight: var(--ds-font-weight-semibold);
+}
+
+.habit-day__empty {
+  margin: 0;
+  white-space: pre-line;
+  font-size: var(--ds-font-size-caption1);
+  line-height: var(--ds-font-line-height-caption1);
+  color: var(--ds-color-fg-tertiary);
+}
+
+.habit-day__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-spacing-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.habit-day__row {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-spacing-12);
+  min-height: var(--ds-size-32);
+}
+
+.habit-day__check {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  /* 자리는 24만 차지하고 누르는 자리만 44 */
+  margin: calc((var(--ds-size-icon-lg) - var(--ds-size-touch-min)) / 2);
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ds-color-fg-inverse);
+  cursor: pointer;
+  position: relative;
+}
+
+.habit-day__check::before {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border-radius: var(--ds-radius-full);
+  border: 2px solid var(--ds-color-line-strong);
+}
+
+.habit-day__check svg {
+  position: relative;
+  visibility: hidden;
+}
+
+.habit-day__check[aria-checked='true']::before {
+  border-color: var(--habit-check);
+  background-color: var(--habit-check);
+}
+
+.habit-day__check[aria-checked='true'] svg {
+  visibility: visible;
+}
+
+.habit-day__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-spacing-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.habit-day__name {
+  font-size: var(--ds-font-size-body2);
+  line-height: var(--ds-font-line-height-body2);
+  font-weight: var(--ds-font-weight-medium);
+}
+
+.habit-day__memo {
+  font-size: var(--ds-font-size-caption1);
+  line-height: var(--ds-font-line-height-caption1);
+  color: var(--ds-color-fg-tertiary);
+}

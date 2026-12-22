@@ -1,0 +1,47 @@
+{
+  "plugins": [
+    "stylelint-declaration-strict-value"
+  ],
+  "rules": {
+    "scale-unlimited/declaration-strict-value": [
+      [
+        "/color$/",
+        "background",
+        "fill",
+        "stroke",
+        "/^padding/",
+        "/^margin/",
+        "gap",
+        "row-gap",
+        "column-gap",
+        "/radius$/",
+        "font-size",
+        "line-height",
+        "font-weight",
+        "font-family",
+        "letter-spacing",
+        "box-shadow"
+      ],
+      {
+        "ignoreValues": [
+          "0",
+          "auto",
+          "inherit",
+          "initial",
+          "unset",
+          "none",
+          "transparent",
+          "currentColor",
+          "100%"
+        ],
+        "disableFix": true,
+        "message": "토큰 변수(var(--ds-…))만 쓸 수 있어요: \"${property}: ${value}\""
+      }
+    ]
+  },
+  "ignoreFiles": [
+    "node_modules/**",
+    "dist/**",
+    "android/build/**"
+  ]
+}

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+*.tsbuildinfo
+.env*
+
+# 안드로이드: 빌드 결과와 서명 열쇠. 열쇠는 절대 올리지 않는다(잃어버리면 업데이트 설치가 안 되니 따로 보관)
+android/build/
+android/signing/
+*.keystore
