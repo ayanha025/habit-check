@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import 'fake-indexeddb/auto';
 import { describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ToastProvider } from 'white-ds';
 import { HabitProvider } from '../state/HabitProvider';
@@ -32,6 +32,22 @@ describe('TodayScreen', () => {
     expect(screen.getByRole('button', { name: '첫 목표 만들기' })).toBeInTheDocument();
   });
 
+  it('목표가 없으면 떠 있는 목표 추가 버튼은 없다', async () => {
+    await renderWith('t0-add', []);
+    await screen.findByText('아직 목표가 없어요');
+    expect(screen.queryByRole('button', { name: '목표 추가' })).not.toBeInTheDocument();
+  });
+
+  it('목표 추가 버튼을 누르면 새 목표 만들기 창이 열리고, 만들면 목록에 더해진다', async () => {
+    await renderWith('t-add', [{ id: 'a', name: '글 쓰기' }]);
+    await userEvent.click(await screen.findByRole('button', { name: '목표 추가' }));
+    const sheet = await screen.findByRole('dialog');
+    await userEvent.type(within(sheet).getByRole('textbox', { name: '목표' }), '물 마시기');
+    await userEvent.click(within(sheet).getByRole('button', { name: '목표 만들기' }));
+    expect(await screen.findByRole('checkbox', { name: '물 마시기 완료' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
   it('완료 버튼을 누르면 N / M 완료가 오르고 첫 체크는 단계 오름', async () => {
     const ups = await renderWith('t1', [{ id: 'a', name: '글 쓰기' }, { id: 'b', name: '걷기' }]);
     expect(await screen.findByText('아직 완료한 목표가 없어요')).toBeInTheDocument();
@@ -53,6 +69,7 @@ describe('TodayScreen', () => {
     expect(await screen.findByText('오늘은 쉬는 날이에요')).toBeInTheDocument();
     expect(screen.getByText(/다음 목표는 목요일에 있어요/)).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: '오늘 진행' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '목표 추가' })).toBeInTheDocument();
   });
 
   it('목표 줄은 길게 눌러도, 짧게 눌러도 메모 시트를 연다. 움직이면 열지 않는다', async () => {

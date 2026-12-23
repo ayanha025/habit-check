@@ -3,6 +3,7 @@ import { Button } from 'white-ds';
 import { Check as CheckMark } from 'lucide-react';
 import { useHabit, type StageUp } from '../state/HabitProvider';
 import { Screen } from '../ui/Screen';
+import { AddGoalButton } from '../ui/AddGoalButton';
 import { WeekStrip } from '../ui/WeekStrip';
 import { SleepyEmpty } from '../ui/SleepyEmpty';
 import { notifyError, SAVE_FAILED } from '../ui/notify';
@@ -104,12 +105,20 @@ export function TodayScreen({ onStageUp }: { onStageUp: (s: StageUp) => void }) 
     />
   );
 
+  const addGoal = (
+    <>
+      <AddGoalButton onClick={() => setCreating(true)} />
+      <GoalSheet open={creating} onOpenChange={setCreating} />
+    </>
+  );
+
   if (due.length === 0) {
     const next = nextScheduledDay(goals, today);
     return (
       <Screen title={dateTitle(today)} className="habit-today">
         {week}
         <SleepyEmpty title="오늘은 쉬는 날이에요" description={`연속 완료는 그대로 이어져요.${next ? `\n다음 목표는 ${DAY_NAMES[dayOfWeek(next)]}요일에 있어요.` : ''}`} />
+        {addGoal}
       </Screen>
     );
   }
@@ -135,6 +144,7 @@ export function TodayScreen({ onStageUp }: { onStageUp: (s: StageUp) => void }) 
         ))}
       </ul>
       <p className="habit-today-hint">목표를 길게 누르면 메모나 링크를 함께 남길 수 있어요</p>
+      {addGoal}
       {sheetGoal && (
         <CheckSheet
           goal={sheetGoal}

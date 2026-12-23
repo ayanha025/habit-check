@@ -1,21 +1,5 @@
 .habit-goals .habit-screen__body {
   padding-top: var(--ds-spacing-8);
-  /* 맨 아래까지 내렸을 때 + 단추가 백업 단추를 가리지 않게 */
-  padding-bottom: var(--ds-spacing-64);
-}
-
-/* 아래 메뉴 위 16 에 떠 있는 추가 단추 */
-.habit-goals__add {
-  position: fixed;
-  right: max(var(--ds-spacing-16), calc((100vw - 480px) / 2 + var(--ds-spacing-16)));
-  bottom: calc(76px + env(safe-area-inset-bottom));
-  z-index: 1;
-}
-
-/* 흰 카드 위를 지날 때도 구분되게 옅은 그림자를 둔다 */
-.habit-goals__add.ds-icon-button {
-  background-color: var(--habit-card);
-  box-shadow: var(--ds-shadow-sm);
 }
 
 .habit-backup {

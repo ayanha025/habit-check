@@ -37,6 +37,24 @@
   padding: 0 var(--ds-spacing-16);
 }
 
+/* 떠 있는 '목표 추가': 화면 끝과 아래 메뉴(60)에서 16 */
+.habit-add-goal {
+  position: fixed;
+  right: max(var(--ds-spacing-16), calc((100vw - 480px) / 2 + var(--ds-spacing-16)));
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  z-index: 1;
+}
+
+/* 맨 아래까지 내렸을 때 버튼이 마지막 줄을 가리지 않게 버튼 높이 + 16 만큼 비운다 */
+.habit-screen__body:has(> .habit-add-goal) {
+  padding-bottom: calc(var(--ds-size-56) + var(--ds-spacing-16));
+}
+
+/* 안내 메시지가 버튼과 겹치지 않게 버튼 위 16 으로 올린다. 시트 · 확인 창이 열려 있으면 버튼이 가려지므로 원래 자리 */
+body:has(.habit-add-goal):not(:has([role='dialog'], [role='alertdialog'])) .ds-toast-viewport {
+  bottom: calc(76px + var(--ds-size-56) + var(--ds-spacing-16) + env(safe-area-inset-bottom));
+}
+
 .habit-tabbar {
   position: fixed;
   inset: auto 0 0;

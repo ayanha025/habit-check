@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Button, IconButton } from 'white-ds';
-import { ChevronRight, Plus } from 'lucide-react';
+import { Button } from 'white-ds';
+import { ChevronRight } from 'lucide-react';
 import { useHabit } from '../state/HabitProvider';
 import { Screen } from '../ui/Screen';
+import { AddGoalButton } from '../ui/AddGoalButton';
 import { CHARACTERS } from '../domain/character';
 import { Mongle } from '../art/Mongle';
 import { DAY_NAMES, daysLabel } from '../ui/daysLabel';
@@ -77,7 +78,7 @@ export function GoalsScreen() {
         </ul>
       )}
       <BackupCard />
-      {goals.length > 0 && <IconButton className="habit-goals__add" aria-label="목표 추가" icon={<Plus />} onClick={() => setCreating(true)} />}
+      {goals.length > 0 && <AddGoalButton onClick={() => setCreating(true)} />}
       <GoalSheet open={creating} onOpenChange={setCreating} first={goals.length === 0} />
       <GoalSheet goal={editing ?? undefined} open={editing !== null} onOpenChange={(o) => !o && setEditing(null)} />
     </Screen>
