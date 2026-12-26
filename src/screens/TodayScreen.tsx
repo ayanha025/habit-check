@@ -7,6 +7,7 @@ import { AddGoalButton } from '../ui/AddGoalButton';
 import { WeekStrip, weekDays } from '../ui/WeekStrip';
 import { SleepyEmpty } from '../ui/SleepyEmpty';
 import { notifyError, SAVE_FAILED } from '../ui/notify';
+import { useUncheck } from '../ui/UncheckDialog';
 import { useLongPress } from '../ui/useLongPress';
 import { Mongle } from '../art/Mongle';
 import { FlameIcon } from '../art/icons';
@@ -66,7 +67,8 @@ function GoalRow({ goal, idx, today, past, check, onOpen, onToggle }: { goal: Go
 }
 
 export function TodayScreen({ onStageUp }: { onStageUp: (s: StageUp) => void }) {
-  const { goals, checks, today, check, uncheck } = useHabit();
+  const { goals, checks, today, check } = useHabit();
+  const uncheck = useUncheck();
   const [sheetGoal, setSheetGoal] = useState<Goal | null>(null);
   const [creating, setCreating] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
@@ -79,8 +81,9 @@ export function TodayScreen({ onStageUp }: { onStageUp: (s: StageUp) => void }) 
   const isDone = (g: Goal) => idx.has(`${g.id}|${day}`);
 
   const toggle = async (g: Goal) => {
+    const existing = checks.find((x) => x.goalId === g.id && x.date === day);
+    if (existing) return uncheck.request(existing);
     try {
-      if (isDone(g)) return await uncheck(g.id, day);
       if (g.photoRequired) return setSheetGoal(g);
       const r = await check(g.id, day);
       if (r.stageUp) onStageUp(r.stageUp);
@@ -164,6 +167,7 @@ export function TodayScreen({ onStageUp }: { onStageUp: (s: StageUp) => void }) 
       </ul>
       <p className="habit-today-hint">목표를 길게 누르면 메모나 링크를 함께 남길 수 있어요</p>
       {addGoal}
+      {uncheck.dialog}
       {sheetGoal && (
         <CheckSheet
           goal={sheetGoal}

@@ -115,6 +115,22 @@ describe('HabitProvider 보강', () => {
     expect(api.today).toBe('2026-12-17');
   });
 
+  it('여러 번 다시 보여도 자정 타이머는 하나뿐이다', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    vi.setSystemTime(new Date(2026, 11, 15, 12, 0, 0));
+    const store = await openIdbStore('p-timer');
+    render(
+      <HabitProvider store={store}>
+        <i />
+      </HabitProvider>,
+    );
+    const before = vi.getTimerCount();
+    act(() => {
+      for (let i = 0; i < 5; i++) window.dispatchEvent(new Event('focus'));
+    });
+    expect(vi.getTimerCount()).toBeLessThanOrEqual(before);
+  });
+
   it('처음 불러오기가 실패하면 error 를 알리고 retry 로 다시 시도한다', async () => {
     const store = await openIdbStore('p-fail');
     const real = store.listGoals.bind(store);

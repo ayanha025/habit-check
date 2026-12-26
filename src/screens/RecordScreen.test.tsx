@@ -44,4 +44,11 @@ describe('RecordScreen', () => {
     await userEvent.click(await screen.findByRole('button', { name: '이전 달' }));
     expect(screen.getByText('11월에 목표를 완료한 횟수')).toBeInTheDocument();
   });
+  it('지난달의 달성률은 그 달 이름으로 부른다', async () => {
+    await mount('r4');
+    await userEvent.click(await screen.findByRole('radio', { name: '숫자로 보기' }));
+    expect(await screen.findByText('이번 달 달성률')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: '이전 달' }));
+    expect(screen.getByText('11월 달성률')).toBeInTheDocument();
+  });
 });

@@ -42,6 +42,9 @@ describe('backup zip', () => {
       ['없는 목표를 가리키는 체크', { ...good(), checks: [{ ...dump.checks[0], goalId: 'zzz' }] }],
       ['없는 사진을 가리키는 체크', { ...good(), checks: [{ ...dump.checks[0], photoId: 'p9' }] }],
       ['체크 필드 틀림', { ...good(), checks: [{ ...dump.checks[0], date: 5 }] }],
+      ['없는 날짜의 체크', { ...good(), checks: [{ ...dump.checks[0], date: '2026-02-30' }] }],
+      ['만든 날이 날짜가 아님', { ...good(), goals: [{ ...dump.goals[0], createdAt: '' }] }],
+      ['없는 요일', { ...good(), goals: [{ ...dump.goals[0], days: [7] }] }],
       ['사진 type 없음', { ...good(), photos: [{ id: 'p1' }] }],
     ];
     for (const [, meta] of bad) expect(() => fromZip(zipOf(meta, photoFile))).toThrow(BackupFormatError);

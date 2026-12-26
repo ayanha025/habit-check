@@ -9,6 +9,7 @@ import { dayProgress, indexChecks, isScheduled } from '../domain/rules';
 import { dayOfWeek, monthRange } from '../domain/dates';
 import { DAY_NAMES } from '../ui/daysLabel';
 import { notifyError, SAVE_FAILED } from '../ui/notify';
+import { useUncheck } from '../ui/UncheckDialog';
 import { usePref } from '../state/usePrefs';
 import { CheckSheet } from './CheckSheet';
 import { GoalSheet } from './GoalSheet';
@@ -23,7 +24,8 @@ const cellOf = (d: string) => {
 };
 
 export function CalendarScreen({ onStageUp }: { onStageUp: (s: StageUp) => void }) {
-  const { goals, checks, today, check, uncheck } = useHabit();
+  const { goals, checks, today, check } = useHabit();
+  const uncheck = useUncheck();
   const [month, setMonth] = useState(today.slice(0, 7));
   const [picked, setPicked] = useState<string | null>(null);
   const [day, setDay] = useState<string>(today);
@@ -47,8 +49,9 @@ export function CalendarScreen({ onStageUp }: { onStageUp: (s: StageUp) => void 
   const dayDone = dayGoals.filter((g) => isDone(g, day)).length;
 
   const toggle = async (g: Goal) => {
+    const existing = checks.find((x) => x.goalId === g.id && x.date === day);
+    if (existing) return uncheck.request(existing);
     try {
-      if (isDone(g, day)) return await uncheck(g.id, day);
       if (g.photoRequired) return setSheet(g);
       const r = await check(g.id, day);
       if (r.stageUp) onStageUp(r.stageUp);
@@ -173,6 +176,7 @@ export function CalendarScreen({ onStageUp }: { onStageUp: (s: StageUp) => void 
         )}
       </section>
       <GoalSheet open={creating} onOpenChange={setCreating} first={goals.length === 0} />
+      {uncheck.dialog}
       {sheet && <CheckSheet goal={sheet} date={day} open onOpenChange={(o) => !o && setSheet(null)} onStageUp={onStageUp} />}
     </Screen>
   );

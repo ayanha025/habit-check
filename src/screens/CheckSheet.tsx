@@ -7,12 +7,14 @@ import { useHabit, type StageUp } from '../state/HabitProvider';
 import { resizeImage } from '../photo/resize';
 import { Mongle } from '../art/Mongle';
 import { notifyError, SAVE_FAILED } from '../ui/notify';
+import { useUncheck } from '../ui/UncheckDialog';
 import './check-sheet.css';
 
 const isLink = (s: string) => /^https?:\/\//i.test(s.trim());
 
 export function CheckSheet({ goal, date, open, onOpenChange, onStageUp }: { goal: Goal; date: string; open: boolean; onOpenChange: (o: boolean) => void; onStageUp: (s: StageUp) => void }) {
-  const { checks, check, uncheck, store } = useHabit();
+  const { checks, check, store } = useHabit();
+  const uncheck = useUncheck(() => onOpenChange(false));
   const existing = checks.find((c) => c.goalId === goal.id && c.date === date);
   const [note, setNote] = useState(existing?.link ?? existing?.memo ?? '');
   const [photo, setPhoto] = useState<Blob | null>(null);
@@ -46,7 +48,9 @@ export function CheckSheet({ goal, date, open, onOpenChange, onStageUp }: { goal
   const hasPhoto = Boolean(photo || existingPhotoId);
   const canSave = !goal.photoRequired || hasPhoto;
 
-  const pick = async (file: File | undefined) => {
+  const pick = async (input: HTMLInputElement) => {
+    const file = input.files?.[0];
+    input.value = ''; // 실패한 뒤 같은 사진을 다시 골라도 알 수 있게
     if (!file) return;
     try {
       setPhoto(await resizeImage(file));
@@ -79,73 +83,67 @@ export function CheckSheet({ goal, date, open, onOpenChange, onStageUp }: { goal
   const title = goal.photoRequired ? '사진으로 완료 인증하기' : '메모 · 링크 남기기';
 
   return (
-    <BottomSheet
-      title={title}
-      className={goal.photoRequired ? 'habit-photo-sheet' : undefined}
-      showHandle
-      open={open}
-      onOpenChange={onOpenChange}
-      footer={
-        <>
-          {existing ? (
-            <Button
-              variant="tertiary"
-              size="lg"
-              onClick={() =>
-                uncheck(goal.id, date).then(
-                  () => onOpenChange(false),
-                  (e: unknown) => notifyError(e, SAVE_FAILED),
-                )
-              }
-            >
-              완료 취소
+    <>
+      <BottomSheet
+        title={title}
+        className={goal.photoRequired ? 'habit-photo-sheet' : undefined}
+        showHandle
+        open={open}
+        onOpenChange={onOpenChange}
+        footer={
+          <>
+            {existing ? (
+              <Button variant="tertiary" size="lg" onClick={() => uncheck.request(existing)}>
+                완료 취소
+              </Button>
+            ) : (
+              <Button variant="tertiary" size="lg" onClick={() => onOpenChange(false)}>
+                취소
+              </Button>
+            )}
+            <Button size="lg" disabled={!canSave} loading={saving} onClick={save}>
+              완료
             </Button>
-          ) : (
-            <Button variant="tertiary" size="lg" onClick={() => onOpenChange(false)}>
-              취소
-            </Button>
-          )}
-          <Button size="lg" disabled={!canSave} loading={saving} onClick={save}>
-            완료
-          </Button>
-        </>
-      }
-    >
-      <div className="habit-check-goal" style={{ backgroundColor: c.tint }}>
-        <span className="habit-check-goal__icon">
-          <Mongle kind={goal.character} stage={0} size={28} shadow={false} />
-        </span>
-        <div>
-          <p className="habit-check-goal__name">{goal.name}</p>
-          {hint && <p className="habit-check-goal__hint">{hint}</p>}
-        </div>
-      </div>
-      {hasPhoto ? (
-        <div className="habit-photo-done">
-          {preview && <img className="habit-photo-done__img" src={preview} alt={`${goal.name} 인증 사진`} />}
-          <button type="button" className="habit-photo-done__clear" aria-label="사진 지우기" onClick={clearPhoto}>
-            <X size={12} strokeWidth={3} aria-hidden="true" />
-          </button>
-        </div>
-      ) : (
-        goal.photoRequired && (
-          <div className="habit-photo">
-            <ImageIcon aria-hidden="true" />
-            <p className="habit-photo__title">사진 1장을 넣어 주세요</p>
-            <div className="habit-photo__buttons">
-              <label className="habit-photo__pick">
-                앨범에서 고르기
-                <input type="file" accept="image/*" className="habit-visually-hidden" onChange={(e) => pick(e.target.files?.[0])} />
-              </label>
-              <label className="habit-photo__pick">
-                카메라로 찍기
-                <input type="file" accept="image/*" capture="environment" className="habit-visually-hidden" onChange={(e) => pick(e.target.files?.[0])} />
-              </label>
-            </div>
+          </>
+        }
+      >
+        <div className="habit-check-goal" style={{ backgroundColor: c.tint }}>
+          <span className="habit-check-goal__icon">
+            <Mongle kind={goal.character} stage={0} size={28} shadow={false} />
+          </span>
+          <div>
+            <p className="habit-check-goal__name">{goal.name}</p>
+            {hint && <p className="habit-check-goal__hint">{hint}</p>}
           </div>
-        )
-      )}
-      <TextField label="메모 · 링크 (선택)" placeholder="링크를 붙여 넣거나 짧게 적어요" value={note} onChange={(e) => setNote(e.target.value)} />
-    </BottomSheet>
+        </div>
+        {hasPhoto ? (
+          <div className="habit-photo-done">
+            {preview && <img className="habit-photo-done__img" src={preview} alt={`${goal.name} 인증 사진`} />}
+            <button type="button" className="habit-photo-done__clear" aria-label="사진 지우기" onClick={clearPhoto}>
+              <X size={12} strokeWidth={3} aria-hidden="true" />
+            </button>
+          </div>
+        ) : (
+          goal.photoRequired && (
+            <div className="habit-photo">
+              <ImageIcon aria-hidden="true" />
+              <p className="habit-photo__title">사진 1장을 넣어 주세요</p>
+              <div className="habit-photo__buttons">
+                <label className="habit-photo__pick">
+                  앨범에서 고르기
+                  <input type="file" accept="image/*" className="habit-visually-hidden" onChange={(e) => pick(e.target)} />
+                </label>
+                <label className="habit-photo__pick">
+                  카메라로 찍기
+                  <input type="file" accept="image/*" capture="environment" className="habit-visually-hidden" onChange={(e) => pick(e.target)} />
+                </label>
+              </div>
+            </div>
+          )
+        )}
+        <TextField label="메모 · 링크 (선택)" placeholder="링크를 붙여 넣거나 짧게 적어요" value={note} onChange={(e) => setNote(e.target.value)} />
+      </BottomSheet>
+      {uncheck.dialog}
+    </>
   );
 }

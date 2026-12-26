@@ -46,7 +46,7 @@ export function RecordScreen() {
       ) : empty ? (
         <SleepyEmpty title="아직 완료한 기록이 없어요" description={'목표를 완료하면 달성률과\n연속 달성을 볼 수 있어요.'} />
       ) : (
-        <NumbersView range={range} />
+        <NumbersView range={range} monthName={monthName} />
       )}
     </Screen>
   );

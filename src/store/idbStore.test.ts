@@ -127,4 +127,24 @@ describe('idbStore', () => {
     for (const [goalId, date] of [['b', '2026-12-15'], ['a', '2026-12-15'], ['b', '2026-12-14']]) await store.saveCheck({ goalId, date, checkedAt: at });
     expect((await store.listChecks('2026-12-01', '2026-12-31')).map((c) => c.date + c.goalId)).toEqual(['2026-12-14b', '2026-12-15a', '2026-12-15b']);
   });
+
+  it('연결이 끊기면 다시 열어 저장한다(한 번에 여러 개여도)', async () => {
+    const real = indexedDB.open.bind(indexedDB);
+    const opened: IDBDatabase[] = [];
+    indexedDB.open = (...a: Parameters<typeof real>) => {
+      const r = real(...a);
+      r.addEventListener('success', () => opened.push(r.result));
+      return r;
+    };
+    try {
+      const s = await fresh();
+      await s.saveGoal(goal());
+      opened[0].close();
+      await Promise.all([s.saveCheck({ goalId: 'g1', date: '2026-12-14', checkedAt: at }), s.saveCheck({ goalId: 'g1', date: '2026-12-15', checkedAt: at })]);
+      expect((await s.listChecks('2026-12-01', '2026-12-31')).map((c) => c.date)).toEqual(['2026-12-14', '2026-12-15']);
+      expect(opened).toHaveLength(2);
+    } finally {
+      indexedDB.open = real;
+    }
+  });
 });

@@ -170,4 +170,39 @@ describe('TodayScreen', () => {
       expect(screen.getByText('이날은 목표가 없었어요')).toBeInTheDocument();
     });
   });
+
+  describe('완료 취소', () => {
+    async function renderDone(name: string, memo?: string) {
+      const store = await openIdbStore(name);
+      await store.saveGoal({ id: 'a', name: '글 쓰기', character: 'drop', days: [0, 1, 2, 3, 4, 5, 6], photoRequired: false, order: 0, createdAt: '2026-12-01' });
+      await store.saveCheck({ goalId: 'a', date: '2026-12-15', checkedAt: '', memo });
+      render(
+        <HabitProvider store={store} today="2026-12-15">
+          <TodayScreen onStageUp={() => {}} />
+        </HabitProvider>,
+      );
+      await userEvent.click(await screen.findByRole('checkbox', { name: '글 쓰기 완료' }));
+      return () => store.listChecks('2026-12-15', '2026-12-15');
+    }
+
+    it('남긴 메모가 있으면 먼저 묻고, 그대로 두기를 누르면 남는다', async () => {
+      const saved = await renderDone('u1', '회고 글');
+      expect(await screen.findByText('남긴 메모도 함께 지워지고 되돌릴 수 없어요.')).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: '그대로 두기' }));
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+      expect((await saved())[0].memo).toBe('회고 글');
+    });
+
+    it('완료 취소를 누르면 지운다', async () => {
+      const saved = await renderDone('u2', '회고 글');
+      await userEvent.click(await screen.findByRole('button', { name: '완료 취소' }));
+      await waitFor(async () => expect(await saved()).toEqual([]));
+    });
+
+    it('남긴 것이 없으면 묻지 않고 바로 취소한다', async () => {
+      const saved = await renderDone('u3');
+      await waitFor(async () => expect(await saved()).toEqual([]));
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    });
+  });
 });

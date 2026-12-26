@@ -45,11 +45,53 @@ function open(name: string): Promise<IDBDatabase> {
   return promise;
 }
 
-export async function openIdbStore(name = 'habit'): Promise<HabitStore> {
-  const db = await open(name);
-  db.onversionchange = () => db.close();
+/** 휴대폰이 앱을 뒤에 오래 두면 저장소 연결을 끊는 일이 있다. 그때 나는 오류 */
+const isLost = (e: unknown) => e instanceof DOMException && (e.name === 'InvalidStateError' || e.name === 'UnknownError');
 
-  const store: HabitStore = {
+/** 연결이 끊겼으면 한 번 다시 열어 같은 일을 다시 한다. 끊긴 저장은 통째로 되돌려지므로 두 번 저장되지 않는다 */
+export async function openIdbStore(name = 'habit'): Promise<HabitStore> {
+  const connect = async () => {
+    const db = await open(name);
+    db.onversionchange = () => db.close();
+    return { db, ops: operations(db) };
+  };
+  let current = await connect();
+  let reopening: Promise<void> | null = null;
+  const reopen = (dead: IDBDatabase) => {
+    if (current.db !== dead) return Promise.resolve(); // 다른 호출이 이미 다시 열었다
+    reopening ??= connect()
+      .then((c) => {
+        dead.close();
+        current = c;
+      })
+      .finally(() => (reopening = null));
+    return reopening;
+  };
+  const retry = async <T>(job: (ops: HabitStore) => Promise<T>): Promise<T> => {
+    const used = current;
+    try {
+      return await job(used.ops);
+    } catch (e) {
+      if (!isLost(e)) throw e;
+      await reopen(used.db);
+      return job(current.ops);
+    }
+  };
+  return {
+    listGoals: () => retry((s) => s.listGoals()),
+    saveGoal: (goal) => retry((s) => s.saveGoal(goal)),
+    deleteGoal: (id) => retry((s) => s.deleteGoal(id)),
+    listChecks: (from, to) => retry((s) => s.listChecks(from, to)),
+    saveCheck: (check, photo) => retry((s) => s.saveCheck(check, photo)),
+    deleteCheck: (goalId, date) => retry((s) => s.deleteCheck(goalId, date)),
+    getPhoto: (photoId) => retry((s) => s.getPhoto(photoId)),
+    dump: () => retry((s) => s.dump()),
+    restore: (dump) => retry((s) => s.restore(dump)),
+  };
+}
+
+function operations(db: IDBDatabase): HabitStore {
+  return {
     async listGoals() {
       const goals = await req(db.transaction('goals').objectStore('goals').getAll() as IDBRequest<Goal[]>);
       return goals.sort((a, b) => a.order - b.order);
@@ -160,5 +202,4 @@ export async function openIdbStore(name = 'habit'): Promise<HabitStore> {
       await finished;
     },
   };
-  return store;
 }

@@ -46,9 +46,10 @@ export function HabitProvider({ store, today: todayProp, children }: { store: Ha
   // 자정을 넘기거나 앱이 다시 보이면 오늘을 새로 읽는다(날짜를 직접 준 시험에서는 고정)
   useEffect(() => {
     if (todayProp) return;
-    let timer: ReturnType<typeof setTimeout>;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const refresh = () => setClock(todayString());
     const schedule = () => {
+      clearTimeout(timer); // 다시 보일 때마다 겹쳐 쌓이지 않게
       const now = new Date();
       const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
       timer = setTimeout(() => {

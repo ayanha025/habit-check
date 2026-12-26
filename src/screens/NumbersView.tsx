@@ -8,9 +8,10 @@ import { FlameIcon, TrophyIcon } from '../art/icons';
 
 const pct = (d: number, t: number) => (t ? Math.round((d / t) * 100) : 0);
 
-export function NumbersView({ range }: { range: { from: string; to: string } }) {
+export function NumbersView({ range, monthName }: { range: { from: string; to: string }; monthName: string }) {
   const { goals, checks, today } = useHabit();
   const idx = indexChecks(checks);
+  const rateLabel = `${today >= range.from && today <= range.to ? '이번 달' : monthName} 달성률`;
   const stats = rangeStats(goals, idx, range.from, range.to, today);
   const rate = pct(stats.total.done, stats.total.total);
   const end = range.to < today ? range.to : today;
@@ -34,12 +35,12 @@ export function NumbersView({ range }: { range: { from: string; to: string } }) 
       </section>
       <section className="habit-card habit-num-rate">
         <div>
-          <p className="habit-num__label">이번 달 달성률</p>
+          <p className="habit-num__label">{rateLabel}</p>
           <p className="habit-num__value">
             <strong>{rate}</strong>%
           </p>
         </div>
-        <ProgressRing className="habit-num-rate__donut" size="lg" value={rate} label="이번 달 달성률">
+        <ProgressRing className="habit-num-rate__donut" size="lg" value={rate} label={rateLabel}>
           <span className="habit-num-rate__text">
             <strong>{stats.total.done}</strong>/{stats.total.total}
           </span>

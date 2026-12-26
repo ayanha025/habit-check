@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { BottomSheet, Button, Dialog, Switch, TextField } from 'white-ds';
 import { useHabit } from '../state/HabitProvider';
 import { CHARACTERS, CHARACTER_ORDER, pickCharacter, type CharacterKind } from '../domain/character';
@@ -11,8 +11,10 @@ import './goals.css';
 
 const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
 
-export function GoalSheet({ goal, open, onOpenChange, first = false }: { goal?: Goal; open: boolean; onOpenChange: (o: boolean) => void; first?: boolean }) {
+export function GoalSheet({ goal: goalProp, open, onOpenChange, first: firstProp = false }: { goal?: Goal; open: boolean; onOpenChange: (o: boolean) => void; first?: boolean }) {
   const { goals, today, saveGoal, deleteGoal } = useHabit();
+  // 열 때의 목표를 닫히는 동안에도 그대로 쓴다(제목 · 버튼이 바뀌어 보이지 않게)
+  const [{ goal, first }, setShown] = useState({ goal: goalProp, first: firstProp });
   const [name, setName] = useState('');
   const [character, setCharacter] = useState<CharacterKind>('bread');
   const [days, setDays] = useState<number[]>(ALL_DAYS);
@@ -21,8 +23,10 @@ export function GoalSheet({ goal, open, onOpenChange, first = false }: { goal?: 
   const [saving, setSaving] = useState(false);
   const busy = useRef(false); // 같은 틱의 두 번 누름까지 막는다
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
+    const goal = goalProp;
+    setShown({ goal, first: firstProp });
     setName(goal?.name ?? '');
     setCharacter(goal?.character ?? pickCharacter(goals.map((g) => g.character)));
     setDays(goal?.days ?? ALL_DAYS);
