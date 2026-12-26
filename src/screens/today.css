@@ -19,8 +19,12 @@
   flex-direction: column;
   align-items: center;
   gap: var(--ds-spacing-6);
+  width: 100%;
   padding: var(--habit-week-top) 0 var(--habit-week-bottom);
+  border: 0;
   border-radius: var(--ds-radius-16);
+  background: none;
+  font-family: inherit;
   font-size: var(--ds-font-size-caption1);
   line-height: var(--ds-font-line-height-caption1);
   color: var(--ds-color-fg-tertiary);
@@ -38,17 +42,33 @@
   color: var(--ds-color-fg-tertiary);
 }
 
-.habit-week__day[data-today] {
+button.habit-week__day {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button.habit-week__day:focus-visible {
+  outline: var(--ds-border-focus) solid var(--ds-color-bg-selected);
+  outline-offset: 2px;
+}
+
+/* 지난 날을 보는 동안의 오늘. 달력의 오늘과 같은 색 */
+.habit-week__day[data-today]:not([data-selected]) .habit-week__name,
+.habit-week__day[data-today]:not([data-selected]) .habit-week__num {
+  color: var(--ds-color-fg-selected);
+}
+
+.habit-week__day[data-selected] {
   padding-block: calc(var(--habit-week-top) + 1px) calc(var(--habit-week-bottom) + 1px);
   background-color: var(--ds-color-bg-neutral);
 }
 
-.habit-week__day[data-today] .habit-week__name,
-.habit-week__day[data-today] .habit-week__num {
+.habit-week__day[data-selected] .habit-week__name,
+.habit-week__day[data-selected] .habit-week__num {
   color: var(--ds-color-fg-on-neutral);
 }
 
-.habit-week[data-dim] .habit-week__day:not([data-today]) {
+.habit-week[data-dim] .habit-week__day:not([data-selected]) {
   opacity: 0.45;
 }
 
@@ -62,7 +82,7 @@
   background-color: var(--ds-color-bg-brand);
 }
 
-.habit-week__day[data-today] .habit-week__dot[data-on] {
+.habit-week__day[data-selected] .habit-week__dot[data-on] {
   background-color: var(--ds-color-fg-on-neutral);
 }
 
@@ -173,6 +193,15 @@
   font-size: var(--ds-font-size-caption1);
   line-height: var(--ds-font-line-height-caption1);
   color: var(--ds-color-fg-secondary);
+}
+
+.habit-goal-row__note {
+  overflow: hidden;
+  font-size: var(--ds-font-size-caption1);
+  line-height: var(--ds-font-line-height-caption1);
+  color: var(--ds-color-fg-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .habit-goal-row__meta:not([data-active]) svg {

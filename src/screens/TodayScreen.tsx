@@ -4,7 +4,7 @@ import { Check as CheckMark } from 'lucide-react';
 import { useHabit, type StageUp } from '../state/HabitProvider';
 import { Screen } from '../ui/Screen';
 import { AddGoalButton } from '../ui/AddGoalButton';
-import { WeekStrip } from '../ui/WeekStrip';
+import { WeekStrip, weekDays } from '../ui/WeekStrip';
 import { SleepyEmpty } from '../ui/SleepyEmpty';
 import { notifyError, SAVE_FAILED } from '../ui/notify';
 import { useLongPress } from '../ui/useLongPress';
@@ -22,9 +22,13 @@ import './today.css';
 
 const dateTitle = (d: string) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일 ${DAY_NAMES[dayOfWeek(d)]}요일`;
 
-const summaryText = (done: number, total: number) => (done === 0 ? '아직 완료한 목표가 없어요' : `오늘 목표 ${done}개를 ${done === total ? '모두 ' : ''}완료했어요`);
+const summaryText = (done: number, total: number, past: boolean) =>
+  done === 0 ? (past ? '이날 완료한 목표가 없어요' : '아직 완료한 목표가 없어요') : `${past ? '이날' : '오늘'} 목표 ${done}개를 ${done === total ? '모두 ' : ''}완료했어요`;
 
-function GoalRow({ goal, idx, today, check, onOpen, onToggle }: { goal: Goal; idx: CheckIndex; today: string; check?: Check; onOpen: () => void; onToggle: () => void }) {
+/** 지난 날의 목표 줄: 연속 일수 대신 그날 남긴 것 */
+const pastText = (check?: Check) => (check ? check.memo || check.link || '완료했어요' : '완료하지 않았어요');
+
+function GoalRow({ goal, idx, today, past, check, onOpen, onToggle }: { goal: Goal; idx: CheckIndex; today: string; past: boolean; check?: Check; onOpen: () => void; onToggle: () => void }) {
   const c = CHARACTERS[goal.character];
   const streak = currentStreak(goal, idx, today);
   const press = useLongPress(onOpen);
@@ -36,10 +40,14 @@ function GoalRow({ goal, idx, today, check, onOpen, onToggle }: { goal: Goal; id
         </span>
         <span className="habit-goal-row__text">
           <span className="habit-goal-row__name">{goal.name}</span>
-          <span className="habit-goal-row__meta" data-active={streak > 0 || undefined}>
-            <FlameIcon size={14} />
-            {metaText(streak, goal.days, Boolean(check?.link))}
-          </span>
+          {past ? (
+            <span className="habit-goal-row__note">{pastText(check)}</span>
+          ) : (
+            <span className="habit-goal-row__meta" data-active={streak > 0 || undefined}>
+              <FlameIcon size={14} />
+              {metaText(streak, goal.days, Boolean(check?.link))}
+            </span>
+          )}
         </span>
       </button>
       <button
@@ -61,16 +69,20 @@ export function TodayScreen({ onStageUp }: { onStageUp: (s: StageUp) => void }) 
   const { goals, checks, today, check, uncheck } = useHabit();
   const [sheetGoal, setSheetGoal] = useState<Goal | null>(null);
   const [creating, setCreating] = useState(false);
+  const [picked, setPicked] = useState<string | null>(null);
+  // 고른 지난 날. 자정이 지나 이번 주에서 벗어나면 오늘로 돌아온다
+  const day = picked && picked < today && weekDays(today).includes(picked) ? picked : today;
+  const past = day !== today;
   const idx = indexChecks(checks);
-  const due = goals.filter((g) => isScheduled(g, today));
-  const progress = dayProgress(goals, idx, today);
-  const isDone = (g: Goal) => idx.has(`${g.id}|${today}`);
+  const due = goals.filter((g) => isScheduled(g, day));
+  const progress = dayProgress(goals, idx, day);
+  const isDone = (g: Goal) => idx.has(`${g.id}|${day}`);
 
   const toggle = async (g: Goal) => {
     try {
-      if (isDone(g)) return await uncheck(g.id, today);
+      if (isDone(g)) return await uncheck(g.id, day);
       if (g.photoRequired) return setSheetGoal(g);
-      const r = await check(g.id, today);
+      const r = await check(g.id, day);
       if (r.stageUp) onStageUp(r.stageUp);
     } catch (e) {
       notifyError(e, SAVE_FAILED);
@@ -98,6 +110,8 @@ export function TodayScreen({ onStageUp }: { onStageUp: (s: StageUp) => void }) 
   const week = (
     <WeekStrip
       today={today}
+      selected={day}
+      onSelect={(d) => setPicked(d === today ? null : d)}
       allDone={(d) => {
         const p = dayProgress(goals, idx, d);
         return p.total > 0 && p.done === p.total;
@@ -114,10 +128,15 @@ export function TodayScreen({ onStageUp }: { onStageUp: (s: StageUp) => void }) 
 
   if (due.length === 0) {
     const next = nextScheduledDay(goals, today);
+    const beforeGoals = goals.every((g) => g.createdAt > day);
     return (
-      <Screen title={dateTitle(today)} className="habit-today">
+      <Screen title={dateTitle(day)} className="habit-today">
         {week}
-        <SleepyEmpty title="오늘은 쉬는 날이에요" description={`연속 완료는 그대로 이어져요.${next ? `\n다음 목표는 ${DAY_NAMES[dayOfWeek(next)]}요일에 있어요.` : ''}`} />
+        {past ? (
+          <SleepyEmpty title={beforeGoals ? '이날은 목표가 없었어요' : '이날은 쉬는 날이에요'} description={beforeGoals ? '목표를 만들기 전이에요.' : '완료할 목표가 없는 날이에요.'} />
+        ) : (
+          <SleepyEmpty title="오늘은 쉬는 날이에요" description={`연속 완료는 그대로 이어져요.${next ? `\n다음 목표는 ${DAY_NAMES[dayOfWeek(next)]}요일에 있어요.` : ''}`} />
+        )}
         {addGoal}
       </Screen>
     );
@@ -125,14 +144,14 @@ export function TodayScreen({ onStageUp }: { onStageUp: (s: StageUp) => void }) 
 
   const firstDone = due.find(isDone) ?? due[0];
   return (
-    <Screen title={dateTitle(today)} className="habit-today">
+    <Screen title={dateTitle(day)} className="habit-today">
       {week}
-      <section className="habit-card habit-today-summary" aria-label="오늘 진행">
+      <section className="habit-card habit-today-summary" aria-label={past ? '이날 진행' : '오늘 진행'}>
         <div>
           <p className="habit-today-summary__count">
             <strong>{progress.done}</strong> / {progress.total} 완료
           </p>
-          <p className="habit-today-summary__text">{summaryText(progress.done, progress.total)}</p>
+          <p className="habit-today-summary__text">{summaryText(progress.done, progress.total, past)}</p>
         </div>
         <span className="habit-today-summary__char">
           <Mongle kind={firstDone.character} stage={stageOf(totalDone(checks, firstDone.id))} face={progress.done > 0 ? 'happy' : 'basic'} size={41} />
@@ -140,7 +159,7 @@ export function TodayScreen({ onStageUp }: { onStageUp: (s: StageUp) => void }) 
       </section>
       <ul className="habit-today-list">
         {due.map((g) => (
-          <GoalRow key={g.id} goal={g} idx={idx} today={today} check={checks.find((x) => x.goalId === g.id && x.date === today)} onOpen={() => setSheetGoal(g)} onToggle={() => toggle(g)} />
+          <GoalRow key={g.id} goal={g} idx={idx} today={today} past={past} check={checks.find((x) => x.goalId === g.id && x.date === day)} onOpen={() => setSheetGoal(g)} onToggle={() => toggle(g)} />
         ))}
       </ul>
       <p className="habit-today-hint">목표를 길게 누르면 메모나 링크를 함께 남길 수 있어요</p>
@@ -148,7 +167,7 @@ export function TodayScreen({ onStageUp }: { onStageUp: (s: StageUp) => void }) 
       {sheetGoal && (
         <CheckSheet
           goal={sheetGoal}
-          date={today}
+          date={day}
           open
           onOpenChange={(o) => !o && setSheetGoal(null)}
           onStageUp={onStageUp}

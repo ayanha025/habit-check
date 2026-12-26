@@ -115,4 +115,59 @@ describe('TodayScreen', () => {
     await userEvent.click(await screen.findByRole('checkbox', { name: '글 쓰기 완료' }));
     expect(await screen.findByText('디스크 오류')).toBeInTheDocument();
   });
+
+  describe('지난 날 보기', () => {
+    const goal = { character: 'drop' as const, photoRequired: false, order: 0, createdAt: '2026-12-01' };
+    async function renderPast(name: string, days = [0, 1, 2, 3, 4, 5, 6], createdAt = '2026-12-01') {
+      const store = await openIdbStore(name);
+      await store.saveGoal({ ...goal, id: 'a', name: '글 쓰기', days, createdAt });
+      await store.saveCheck({ goalId: 'a', date: '2026-12-14', checkedAt: '2026-12-14T09:00:00Z', memo: '회고 글' });
+      render(
+        <HabitProvider store={store} today="2026-12-15">
+          <TodayScreen onStageUp={() => {}} />
+        </HabitProvider>,
+      );
+      await screen.findByRole('button', { name: /^일/ }); // 목표를 다 불러온 뒤
+      return store;
+    }
+    const day = (n: string) => screen.getByRole('button', { name: new RegExp(`^(일|월|오늘)\\s*${n}`) });
+
+    it('지난 날을 누르면 그날 목록과 메모가 나오고, 오늘을 누르면 돌아온다', async () => {
+      await renderPast('p1');
+      await userEvent.click(day('14'));
+      expect(screen.getByRole('heading', { name: '12월 14일 월요일' })).toBeInTheDocument();
+      expect(screen.getByText('이날 목표 1개를 모두 완료했어요')).toBeInTheDocument();
+      expect(screen.getByText('회고 글')).toBeInTheDocument();
+      expect(screen.getByRole('checkbox', { name: '글 쓰기 완료' })).toBeChecked();
+      await userEvent.click(day('15'));
+      expect(screen.getByRole('heading', { name: '12월 15일 화요일' })).toBeInTheDocument();
+      expect(screen.getByRole('checkbox', { name: '글 쓰기 완료' })).not.toBeChecked();
+    });
+
+    it('지난 날에 체크하면 그날로 저장되고 오늘은 그대로다', async () => {
+      const store = await renderPast('p2');
+      await userEvent.click(day('13'));
+      expect(screen.getByText('완료하지 않았어요')).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('checkbox', { name: '글 쓰기 완료' }));
+      expect(await screen.findByText('완료했어요')).toBeInTheDocument();
+      expect((await store.listChecks('2026-12-01', '2026-12-31')).map((c) => c.date).sort()).toEqual(['2026-12-13', '2026-12-14']);
+    });
+
+    it('앞으로 올 날은 누를 수 없다', async () => {
+      await renderPast('p3');
+      expect(screen.queryByRole('button', { name: /^수/ })).not.toBeInTheDocument();
+    });
+
+    it('지난 쉬는 날과 목표를 만들기 전 날을 구분해 알려 준다', async () => {
+      await renderPast('p4', [1, 2], '2026-12-01');
+      await userEvent.click(day('13'));
+      expect(screen.getByText('이날은 쉬는 날이에요')).toBeInTheDocument();
+    });
+
+    it('목표를 만들기 전 날', async () => {
+      await renderPast('p5', [0, 1, 2, 3, 4, 5, 6], '2026-12-14');
+      await userEvent.click(day('13'));
+      expect(screen.getByText('이날은 목표가 없었어요')).toBeInTheDocument();
+    });
+  });
 });
